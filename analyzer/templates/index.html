@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Resume Analyzer</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f5f5;
+            padding: 30px;
+        }
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 10px;
+            border: none;
+            cursor: pointer;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eef;
+            border-radius: 8px;
+        }
+        .score {
+            font-size: 24px;
+            font-weight: bold;
+            color: green;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>AI Resume Analyzer</h2>
+
+    <form id="form">
+        <input type="file" name="resume" required><br><br>
+
+        <textarea name="job_description" placeholder="Enter job description" rows="4" style="width:100%"></textarea><br><br>
+
+        <button type="submit">Analyze</button>
+    </form>
+
+    <div id="loading" style="display:none;">⏳ Analyzing...</div>
+
+    <div class="result" id="result" style="display:none;">
+        <div class="score" id="score"></div>
+        <p><b>Matched Skills:</b> <span id="matched"></span></p>
+        <p><b>Missing Skills:</b> <span id="missing"></span></p>
+        <p><b>Suggestions:</b> <span id="suggestions"></span></p>
+        <p><b>Analysis:</b></p>
+        <p id="analysis"></p>
+    </div>
+</div>
+
+<script>
+document.getElementById("form").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    // SHOW loading
+    document.getElementById("loading").style.display = "block";
+    document.getElementById("result").style.display = "none";
+
+    let formData = new FormData(this);
+
+    let response = await fetch("/analyze/", {
+        method: "POST",
+        body: formData
+    });
+
+    let data = await response.json();
+
+    console.log("DATA:", data);  // 🔍 debug
+
+    // 🔥 HIDE loading (THIS IS IMPORTANT)
+    document.getElementById("loading").style.display = "none";
+
+    // SHOW result
+    document.getElementById("result").style.display = "block";
+
+    // SET VALUES
+    document.getElementById("score").innerText = "Score: " + data.score;
+    document.getElementById("matched").innerText = data.matched_skills.join(", ");
+    document.getElementById("missing").innerText = data.missing_skills.join(", ");
+    document.getElementById("suggestions").innerText = data.suggestions.join(", ");
+    document.getElementById("analysis").innerText = data.analysis;
+});
+</script>
+
+</body>
+</html>
